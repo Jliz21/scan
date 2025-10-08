@@ -1,0 +1,62 @@
+<?php
+session_start();
+if (!isset($_SESSION['student_id'])) {
+    header("Location: login.php");
+    exit();
+}
+$student_id = $_SESSION['student_id'];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Scanner</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body {
+  background-color: #111;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+  margin: 0;
+}
+#reader {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px auto;
+}
+button {
+  background: #007BFF;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+<h2>Scan the QR Code</h2>
+<div id="reader"></div>
+
+<form id="form" action="save_queue.php" method="POST" style="display:none;">
+  <input type="hidden" id="student_id" name="student_id" value="<?php echo $student_id; ?>">
+  <input type="hidden" id="qr_result" name="qr_result">
+</form>
+
+<script>
+function onScanSuccess(decodedText) {
+  document.getElementById("qr_result").value = decodedText;
+  document.getElementById("form").submit();
+}
+
+const html5QrCode = new Html5Qrcode("reader");
+html5QrCode.start(
+  { facingMode: "environment" },
+  { fps: 10, qrbox: 250 },
+  onScanSuccess
+);
+</script>
+</body>
+</html>
